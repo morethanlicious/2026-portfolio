@@ -39,7 +39,7 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           role="toolbar"
           aria-label="Design Canvas Controls"
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="flex items-center overflow-hidden rounded-2xl border border-slate-800 bg-[#18181B]/95 px-2.5 py-2 shadow-[0_14px_40px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:px-3"
+          className="flex max-w-[calc(100vw-1rem)] items-center overflow-hidden rounded-2xl border border-slate-800 bg-[#18181B]/95 px-2 py-1.5 shadow-[0_14px_40px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:px-3 sm:py-2"
         >
           {/* Left Dots Button: Click to Fold/Unfold Left, or Drag Toolbar */}
           <button

@@ -406,7 +406,7 @@ export const ExperienceSection: React.FC<{ dragResetKey: number }> = ({
                           tabIndex={0}
                           role="button"
                           aria-label={`Lihat detail proyek ${project.title}`}
-                          className="group flex w-[310px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-[0_10px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-slate-300 hover:shadow-[0_20px_44px_rgba(15,23,42,0.1)] dark:border-white/10 dark:bg-[#0A0B14]/90 dark:hover:border-white/25 sm:w-[350px]"
+                          className="group flex w-[280px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 shadow-[0_10px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-slate-300 hover:shadow-[0_20px_44px_rgba(15,23,42,0.1)] dark:border-white/10 dark:bg-[#0A0B14]/90 dark:hover:border-white/25 sm:w-[350px]"
                         >
                           <div
                             className={`relative flex h-44 flex-col justify-between overflow-hidden bg-slate-900 bg-gradient-to-br ${project.accentGradient} p-5`}

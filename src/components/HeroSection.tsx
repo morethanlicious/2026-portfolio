@@ -323,7 +323,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </span>
               </span>
 
-              <span className="mt-1 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400 sm:text-sm">
+              <span className="mt-1 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 sm:text-sm sm:tracking-[0.22em]">
                 <img
                   src="/asterisk-17.png"
                   alt=""

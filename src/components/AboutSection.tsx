@@ -110,7 +110,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
   const copy = UI_COPY[language].about;
 
   return (
-    <section id="about" className="relative z-10 mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+    <section id="about" className="relative z-10 mx-auto max-w-6xl px-3 py-16 sm:px-6 sm:py-24">
       {/* Section Header */}
       <div className="mb-12 flex items-center gap-3">
         <span
@@ -127,10 +127,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.5 }}
-        className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-5 shadow-[0_14px_44px_rgba(6,13,20,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0A0B14]/85 sm:gap-10 sm:p-10 lg:grid-cols-12 lg:gap-12"
+        className="grid w-full items-center gap-8 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-4 shadow-[0_14px_44px_rgba(6,13,20,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0A0B14]/85 sm:gap-10 sm:p-10 lg:grid-cols-12 lg:gap-12"
       >
         {/* Left Column: 3D Interactive Hanging ID Card */}
-        <div className="flex min-w-0 flex-col items-center lg:col-span-5">
+        <div className="flex w-full min-w-0 flex-col items-center lg:col-span-5">
           <InteractiveIDCard3D
             portraitUrl={profile.portraitUrl}
             fullName={profile.fullName}
@@ -187,7 +187,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
         </div>
 
         {/* Right Column */}
-        <div className="flex min-w-0 flex-col justify-between gap-7 lg:col-span-7">
+        <div className="flex w-full min-w-0 flex-col justify-between gap-7 lg:col-span-7">
           <div>
             <div className="mb-4 flex items-center gap-1.5">
               <span
@@ -211,7 +211,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
               {profile.aboutPill}
             </span>
 
-            <h2 className="mt-5 text-3xl font-extrabold leading-[1.15] tracking-tight text-[#060D14] dark:text-white sm:text-4xl">
+            <h2 className="mt-5 text-2xl font-extrabold leading-[1.15] tracking-tight text-[#060D14] dark:text-white sm:text-4xl">
               <span className="font-light text-slate-600 dark:text-slate-400">
                 {copy.headingPrefix}
               </span>
@@ -250,7 +250,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
                 className="min-w-0 rounded-2xl border border-slate-200/80 p-2.5 text-center transition-colors duration-300 dark:border-white/10 sm:p-3.5 sm:text-left"
                 style={{ backgroundColor: 'var(--accent-soft)' }}
               >
-                <div className="text-sm font-extrabold leading-tight text-[#060D14] dark:text-white sm:text-lg">
+                <div className="break-words text-xs font-extrabold leading-tight text-[#060D14] dark:text-white sm:text-lg">
                   {stat.value}
                 </div>
                 <div
