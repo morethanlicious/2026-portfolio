@@ -243,18 +243,20 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {copy.stats.map((stat) => (
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {copy.stats.map((stat, idx) => (
               <div
                 key={stat.label}
-                className="min-w-0 rounded-2xl border border-slate-200/80 p-2.5 text-center transition-colors duration-300 dark:border-white/10 sm:p-3.5 sm:text-left"
+                className={`min-w-0 rounded-2xl border border-slate-200/80 p-3 text-center transition-colors duration-300 dark:border-white/10 sm:p-3.5 sm:text-left ${
+                  idx === 2 ? 'col-span-2 sm:col-span-1' : ''
+                }`}
                 style={{ backgroundColor: 'var(--accent-soft)' }}
               >
-                <div className="break-words text-xs font-extrabold leading-tight text-[#060D14] dark:text-white sm:text-lg">
+                <div className="text-sm font-extrabold leading-tight text-[#060D14] dark:text-white sm:text-lg">
                   {stat.value}
                 </div>
                 <div
-                  className="mt-1 text-[10px] font-semibold transition-colors duration-300 dark:text-slate-300 sm:text-xs"
+                  className="mt-1 text-[11px] font-semibold transition-colors duration-300 dark:text-slate-300 sm:text-xs"
                   style={{ color: 'var(--accent-dark)' }}
                 >
                   {stat.label}

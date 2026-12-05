@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div
-          className="rounded-3xl border border-slate-200 p-8 shadow-sm transition-colors duration-300 dark:border-white/10 sm:p-12"
+          className="rounded-3xl border border-slate-200 p-5 shadow-sm transition-colors duration-300 dark:border-white/10 sm:p-12"
           style={{
             background: isDark
               ? 'linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(10,11,20,0.95) 55%, var(--accent-soft) 100%)'
