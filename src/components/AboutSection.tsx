@@ -127,10 +127,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.5 }}
-        className="grid items-center gap-10 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-[0_14px_44px_rgba(6,13,20,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0A0B14]/85 sm:p-10 lg:grid-cols-12 lg:gap-12"
+        className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-5 shadow-[0_14px_44px_rgba(6,13,20,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0A0B14]/85 sm:gap-10 sm:p-10 lg:grid-cols-12 lg:gap-12"
       >
         {/* Left Column: 3D Interactive Hanging ID Card */}
-        <div className="flex flex-col items-center lg:col-span-5">
+        <div className="flex min-w-0 flex-col items-center lg:col-span-5">
           <InteractiveIDCard3D
             portraitUrl={profile.portraitUrl}
             fullName={profile.fullName}
@@ -187,7 +187,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
         </div>
 
         {/* Right Column */}
-        <div className="flex flex-col justify-between gap-7 lg:col-span-7">
+        <div className="flex min-w-0 flex-col justify-between gap-7 lg:col-span-7">
           <div>
             <div className="mb-4 flex items-center gap-1.5">
               <span
@@ -243,18 +243,18 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onCopyEmail }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {copy.stats.map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-slate-200/80 p-3.5 text-center transition-colors duration-300 dark:border-white/10 sm:text-left"
+                className="min-w-0 rounded-2xl border border-slate-200/80 p-2.5 text-center transition-colors duration-300 dark:border-white/10 sm:p-3.5 sm:text-left"
                 style={{ backgroundColor: 'var(--accent-soft)' }}
               >
-                <div className="text-base font-extrabold text-[#060D14] dark:text-white sm:text-lg">
+                <div className="text-sm font-extrabold leading-tight text-[#060D14] dark:text-white sm:text-lg">
                   {stat.value}
                 </div>
                 <div
-                  className="mt-0.5 text-[11px] font-semibold transition-colors duration-300 dark:text-slate-300 sm:text-xs"
+                  className="mt-1 text-[10px] font-semibold transition-colors duration-300 dark:text-slate-300 sm:text-xs"
                   style={{ color: 'var(--accent-dark)' }}
                 >
                   {stat.label}

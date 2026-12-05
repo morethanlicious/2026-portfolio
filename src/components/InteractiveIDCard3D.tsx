@@ -134,18 +134,18 @@ export const InteractiveIDCard3D: React.FC<InteractiveIDCard3DProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col items-center">
+    <div className="relative flex w-full flex-col items-center">
       {/* 3D Interactive Stage */}
       <div
         ref={stageRef}
         onPointerDown={handlePointerDown}
-        className="relative flex h-[580px] w-[360px] cursor-grab flex-col items-center justify-center select-none touch-none active:cursor-grabbing sm:h-[630px] sm:w-[440px]"
+        className="relative flex h-[470px] w-full max-w-[310px] cursor-grab flex-col items-center justify-center select-none touch-none active:cursor-grabbing sm:h-[630px] sm:max-w-[440px]"
         style={{ perspective: '1200px' }}
       >
         {/* Unified 3D Assembly */}
         <div
           ref={assemblyRef}
-          className="relative h-[550px] w-[350px] sm:h-[600px] sm:w-[415px]"
+          className="relative h-[440px] w-[290px] sm:h-[600px] sm:w-[415px]"
           style={{ transformStyle: 'preserve-3d', transformOrigin: '50% 8%' }}
         >
           {/* Realistic 5px PVC Card & Lanyard Thickness Slices */}
@@ -225,13 +225,13 @@ export const InteractiveIDCard3D: React.FC<InteractiveIDCard3DProps> = ({
               </div>
 
               {/* Bottom Nameplate */}
-              <div className="relative z-10 flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
+              <div className="relative z-10 flex items-center justify-between gap-1.5 border-t border-slate-200/80 pt-1.5 sm:gap-2 sm:pt-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[8.5px] font-extrabold uppercase leading-tight tracking-tight text-[#060D14] sm:text-[9px]">
+                  <div className="text-[7.5px] font-extrabold uppercase leading-tight tracking-tight text-[#060D14] sm:text-[9px]">
                     {fullName}
                   </div>
                   <div
-                    className="mt-0.5 text-[8.5px] font-bold sm:text-[9px]"
+                    className="mt-0.5 text-[7.5px] font-bold sm:text-[9px]"
                     style={{ color: 'var(--accent)' }}
                   >
                     Media &amp; Creative

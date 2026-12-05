@@ -142,7 +142,7 @@ function PortfolioShell() {
 
   return (
     <div
-      className="relative min-h-screen transition-colors duration-300"
+      className="relative min-h-screen overflow-x-hidden transition-colors duration-300"
       style={{
         backgroundColor: 'var(--canvas-bg, #FAFAFC)',
         color: 'var(--ink-color, #060D14)',
@@ -152,7 +152,7 @@ function PortfolioShell() {
 
       <Navbar />
 
-      <main>
+      <main className="overflow-x-hidden">
         <HeroSection
           activeTheme={{ ...activeTheme, hex: state.theme.accent }}
           dragResetKey={dragResetKey}
