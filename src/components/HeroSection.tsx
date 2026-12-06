@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
+import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from 'framer-motion';
 import { ArrowDownRight, GripHorizontal, Lasso, MousePointer2 } from 'lucide-react';
 import { AccentTheme, DraggableItemConfig } from '../types/portfolio';
 import { INITIAL_DRAGGABLES } from '../data/portfolioData';
@@ -79,6 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [tipIndex, setTipIndex] = useState(0);
   const boxX = useMotionValue(0);
   const boxY = useMotionValue(0);
+  const dragControls = useDragControls();
   const snapBackTimerRef = useRef<number | null>(null);
 
   const clearSnapBackTimer = () => {
@@ -251,6 +252,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Draggable & Resizable Figma Interactive Bounding Box around Headline */}
         <motion.div
           drag
+          dragControls={dragControls}
+          dragListener={false}
           dragMomentum={false}
           dragElastic={0.18}
           whileDrag={{ scale: 1.02 }}
@@ -265,7 +268,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             }, 2200);
           }}
           style={{ x: boxX, y: boxY }}
-          className="relative z-20 my-2 flex cursor-grab items-center justify-center touch-none active:cursor-grabbing"
+          className="relative z-20 my-2 flex items-center justify-center"
         >
           <div
             className="relative flex items-center justify-center transition-transform duration-75"
@@ -273,10 +276,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           >
           <motion.div
             ref={boxRef}
+            onPointerDown={(e) => dragControls.start(e)}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.12 }}
-            className="relative mx-auto w-full max-w-[640px] border-2 bg-white/80 px-5 py-7 backdrop-blur-md dark:bg-[#0A0B14]/75 sm:px-10 sm:py-9"
+            className="relative mx-auto w-full max-w-[640px] cursor-grab border-2 bg-white/80 px-5 py-7 backdrop-blur-md touch-none active:cursor-grabbing dark:bg-[#0A0B14]/75 sm:px-10 sm:py-9"
             style={{
               borderColor: 'var(--accent)',
               boxShadow: '0 20px 50px rgba(var(--accent-rgb), 0.12)',
@@ -288,7 +292,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onPointerDown={(e) => handleResizeStart('nw', e)}
               aria-label="Resize bounding box top-left"
               title="Tarik untuk memperbesar/memperkecil"
-              className="absolute -left-2 -top-2 z-20 h-4 w-4 cursor-nwse-resize border-2 bg-white transition-transform hover:scale-125 dark:bg-[#05050A]"
+              className="absolute -left-2 -top-2 z-20 h-4 w-4 cursor-nwse-resize border-2 bg-white touch-none transition-transform hover:scale-125 dark:bg-[#05050A]"
               style={{ borderColor: 'var(--accent)' }}
             />
             <button
@@ -296,7 +300,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onPointerDown={(e) => handleResizeStart('ne', e)}
               aria-label="Resize bounding box top-right"
               title="Tarik untuk memperbesar/memperkecil"
-              className="absolute -right-2 -top-2 z-20 h-4 w-4 cursor-nesw-resize border-2 bg-white transition-transform hover:scale-125 dark:bg-[#05050A]"
+              className="absolute -right-2 -top-2 z-20 h-4 w-4 cursor-nesw-resize border-2 bg-white touch-none transition-transform hover:scale-125 dark:bg-[#05050A]"
               style={{ borderColor: 'var(--accent)' }}
             />
             <button
@@ -304,7 +308,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onPointerDown={(e) => handleResizeStart('sw', e)}
               aria-label="Resize bounding box bottom-left"
               title="Tarik untuk memperbesar/memperkecil"
-              className="absolute -bottom-2 -left-2 z-20 h-4 w-4 cursor-nesw-resize border-2 bg-white transition-transform hover:scale-125 dark:bg-[#05050A]"
+              className="absolute -bottom-2 -left-2 z-20 h-4 w-4 cursor-nesw-resize border-2 bg-white touch-none transition-transform hover:scale-125 dark:bg-[#05050A]"
               style={{ borderColor: 'var(--accent)' }}
             />
             <button
@@ -312,7 +316,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onPointerDown={(e) => handleResizeStart('se', e)}
               aria-label="Resize bounding box bottom-right"
               title="Tarik untuk memperbesar/memperkecil"
-              className="absolute -bottom-2 -right-2 z-20 h-4 w-4 cursor-nwse-resize border-2 bg-white transition-transform hover:scale-125 dark:bg-[#05050A]"
+              className="absolute -bottom-2 -right-2 z-20 h-4 w-4 cursor-nwse-resize border-2 bg-white touch-none transition-transform hover:scale-125 dark:bg-[#05050A]"
               style={{ borderColor: 'var(--accent)' }}
             />
 
