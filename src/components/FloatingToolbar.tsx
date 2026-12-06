@@ -128,9 +128,17 @@ export const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   aria-pressed={showGrid}
                   aria-label="Toggle background grid lines"
                   title={showGrid ? 'Matikan Grid Lines' : 'Nyalakan Grid Lines'}
-                  className={`flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
+                  style={
                     showGrid
-                      ? 'bg-white/15 text-white'
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          boxShadow: '0 4px 14px rgba(var(--accent-rgb), 0.35)',
+                        }
+                      : undefined
+                  }
+                  className={`flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all duration-200 ${
+                    showGrid
+                      ? 'text-white ring-1 ring-white/30'
                       : 'bg-white/[0.04] text-slate-400 hover:bg-white/[0.1] hover:text-white'
                   }`}
                 >

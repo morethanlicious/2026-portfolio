@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
 import { ArrowDownRight, GripHorizontal, Lasso, MousePointer2 } from 'lucide-react';
 import { AccentTheme, DraggableItemConfig } from '../types/portfolio';
 import { INITIAL_DRAGGABLES } from '../data/portfolioData';
@@ -77,6 +77,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [boxScale, setBoxScale] = useState(1);
   const [boxSize, setBoxSize] = useState({ width: 576, height: 203 });
   const [tipIndex, setTipIndex] = useState(0);
+  const boxX = useMotionValue(0);
+  const boxY = useMotionValue(0);
+  const snapBackTimerRef = useRef<number | null>(null);
+
+  const clearSnapBackTimer = () => {
+    if (snapBackTimerRef.current !== null) {
+      window.clearTimeout(snapBackTimerRef.current);
+      snapBackTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearSnapBackTimer();
+  }, []);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -87,7 +101,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   useEffect(() => {
     setBoxScale(1);
-  }, [dragResetKey]);
+    clearSnapBackTimer();
+    animate(boxX, 0, { type: 'spring', stiffness: 260, damping: 22 });
+    animate(boxY, 0, { type: 'spring', stiffness: 260, damping: 22 });
+  }, [boxX, boxY, dragResetKey]);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -231,11 +248,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <span className="font-light text-slate-500">{Math.round(boxScale * 100)} %</span>
         </motion.div>
 
-        {/* Resizable Figma Interactive Bounding Box around Headline */}
-        <div
-          className="relative my-2 flex items-center justify-center transition-transform duration-75"
-          style={{ transform: `scale(${boxScale})` }}
+        {/* Draggable & Resizable Figma Interactive Bounding Box around Headline */}
+        <motion.div
+          drag
+          dragMomentum={false}
+          dragElastic={0.18}
+          whileDrag={{ scale: 1.02 }}
+          onDragStart={() => {
+            clearSnapBackTimer();
+          }}
+          onDragEnd={() => {
+            clearSnapBackTimer();
+            snapBackTimerRef.current = window.setTimeout(() => {
+              animate(boxX, 0, { type: 'spring', stiffness: 240, damping: 20 });
+              animate(boxY, 0, { type: 'spring', stiffness: 240, damping: 20 });
+            }, 2200);
+          }}
+          style={{ x: boxX, y: boxY }}
+          className="relative z-20 my-2 flex cursor-grab items-center justify-center touch-none active:cursor-grabbing"
         >
+          <div
+            className="relative flex items-center justify-center transition-transform duration-75"
+            style={{ transform: `scale(${boxScale})` }}
+          >
           <motion.div
             ref={boxRef}
             initial={{ opacity: 0, scale: 0.96 }}
@@ -342,7 +377,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {boxSize.width} × {boxSize.height}
             </div>
           </motion.div>
-        </div>
+          </div>
+        </motion.div>
 
         {/* Sub-headline */}
         <motion.div
