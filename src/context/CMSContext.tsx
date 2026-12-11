@@ -20,6 +20,14 @@ import {
   PortfolioCMSState,
 } from '../types/cms';
 import { Language } from '../data/translations';
+import {
+  BackendSyncStatus,
+  clearSessionPasscode,
+  fetchRemotePortfolio,
+  resetRemotePortfolio,
+  saveRemotePortfolio,
+  setSessionPasscode,
+} from '../lib/apiClient';
 
 const STORAGE_KEY = 'rangga_portfolio_cms_v2';
 
@@ -145,6 +153,8 @@ interface CMSContextValue {
   isPanTool: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  syncStatus: BackendSyncStatus;
+  blobConfigured: boolean;
   setIsAdminOpen: (open: boolean) => void;
   setIsPreviewMode: (preview: boolean) => void;
   setSelectedElementId: (id: string | null) => void;
@@ -228,6 +238,85 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [canvasZoom, setCanvasZoom] = useState(0.85);
   const [canvasPan, setCanvasPan] = useState({ x: 0, y: 0 });
   const [isPanTool, setIsPanTool] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<BackendSyncStatus>('loading');
+  const [blobConfigured, setBlobConfigured] = useState(false);
+  const hasHydratedRemoteRef = useRef(false);
+  const saveTimerRef = useRef<number | null>(null);
+
+  const syncToRemote = useCallback(
+    async (nextState: PortfolioCMSState) => {
+      if (!isAdminAuthenticated) return;
+      setSyncStatus('saving');
+      const result = await saveRemotePortfolio(nextState);
+      if (result.ok) {
+        setSyncStatus('synced');
+      } else if (!result.configured) {
+        setSyncStatus('local-only');
+      } else {
+        setSyncStatus('error');
+      }
+    },
+    [isAdminAuthenticated]
+  );
+
+  const scheduleRemoteSync = useCallback(
+    (nextState: PortfolioCMSState) => {
+      if (!isAdminAuthenticated) return;
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+      saveTimerRef.current = window.setTimeout(() => {
+        void syncToRemote(nextState);
+      }, 650);
+    },
+    [isAdminAuthenticated, syncToRemote]
+  );
+
+  // Hydrate portfolio state from backend on initial load so all devices see the latest data
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const remote = await fetchRemotePortfolio();
+      if (cancelled) return;
+
+      setBlobConfigured(remote.blobConfigured);
+      if (!remote.reachable || !remote.configured) {
+        setSyncStatus('local-only');
+        hasHydratedRemoteRef.current = true;
+        return;
+      }
+
+      if (remote.data) {
+        const parsed = remote.data;
+        setState((prev) => {
+          const merged: PortfolioCMSState = {
+            ...INITIAL_CMS_STATE,
+            ...parsed,
+            adminPasscode: prev.adminPasscode,
+            profile: { ...INITIAL_CMS_STATE.profile, ...(parsed.profile ?? {}) },
+            typography: { ...INITIAL_CMS_STATE.typography, ...(parsed.typography ?? {}) },
+            theme: { ...INITIAL_CMS_STATE.theme, ...(parsed.theme ?? {}) },
+            transforms: { ...INITIAL_CMS_STATE.transforms, ...(parsed.transforms ?? {}) },
+          };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // ignore quota
+          }
+          return merged;
+        });
+      }
+      setSyncStatus('synced');
+      hasHydratedRemoteRef.current = true;
+    })();
+
+    return () => {
+      cancelled = true;
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
 
   const resetCamera = useCallback(() => {
     setCanvasZoom(1);
@@ -297,10 +386,13 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } catch {
           // ignore quota
         }
+        if (hasHydratedRemoteRef.current) {
+          scheduleRemoteSync(next);
+        }
         return next;
       });
     },
-    []
+    [scheduleRemoteSync]
   );
 
   const undo = useCallback(() => {
@@ -520,6 +612,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (passcode: string) => {
       if (passcode === state.adminPasscode) {
         setIsAdminAuthenticated(true);
+        setSessionPasscode(passcode);
         try {
           sessionStorage.setItem('rangga_admin_auth', 'true');
         } catch {
@@ -537,6 +630,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsAdminOpen(false);
     setIsPreviewMode(false);
     setSelectedElementId(null);
+    clearSessionPasscode();
     try {
       sessionStorage.removeItem('rangga_admin_auth');
     } catch {
@@ -553,7 +647,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // ignore
     }
-  }, [state]);
+    void syncToRemote(state);
+  }, [state, syncToRemote]);
 
   const resetToDefault = useCallback(() => {
     historyRef.current = [];
@@ -565,7 +660,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // ignore
     }
-  }, []);
+    void resetRemotePortfolio(state.adminPasscode);
+  }, [state.adminPasscode]);
 
   const exportJSON = useCallback(() => {
     const blob = new Blob([JSON.stringify(state, null, 2)], {
@@ -616,6 +712,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isPanTool,
         canUndo: historyRef.current.length > 0,
         canRedo: redoRef.current.length > 0,
+        syncStatus,
+        blobConfigured,
         setIsAdminOpen,
         setIsPreviewMode,
         setSelectedElementId,

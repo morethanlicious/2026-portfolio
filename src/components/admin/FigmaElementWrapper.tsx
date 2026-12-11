@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Move } from 'lucide-react';
 import { AVAILABLE_FONTS, DEFAULT_TRANSFORM, useCMS } from '../../context/CMSContext';
+import { uploadImageAsset } from '../../lib/apiClient';
 
 interface FigmaElementWrapperProps {
   id: string;
@@ -137,13 +138,11 @@ export const FigmaElementWrapper: React.FC<FigmaElementWrapperProps> = ({
     if (file && file.type.startsWith('image/')) {
       e.preventDefault();
       e.stopPropagation();
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          updateTransform(id, { imageOverride: reader.result });
+      void uploadImageAsset(file).then((res) => {
+        if (res.url) {
+          updateTransform(id, { imageOverride: res.url });
         }
-      };
-      reader.readAsDataURL(file);
+      });
     }
   };
 

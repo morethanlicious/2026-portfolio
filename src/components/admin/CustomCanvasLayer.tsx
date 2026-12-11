@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AVAILABLE_FONTS, useCMS } from '../../context/CMSContext';
+import { uploadImageAsset } from '../../lib/apiClient';
 
 export const CustomCanvasLayer: React.FC = () => {
   const {
@@ -80,13 +81,11 @@ export const CustomCanvasLayer: React.FC = () => {
           if (file && file.type.startsWith('image/')) {
             e.preventDefault();
             e.stopPropagation();
-            const reader = new FileReader();
-            reader.onload = () => {
-              if (typeof reader.result === 'string') {
-                updateCustomBlock(block.id, { content: reader.result });
+            void uploadImageAsset(file).then((res) => {
+              if (res.url) {
+                updateCustomBlock(block.id, { content: res.url });
               }
-            };
-            reader.readAsDataURL(file);
+            });
           }
         };
 

@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import {
   Award,
   Briefcase,
+  Cloud,
+  CloudOff,
   Image as ImageIcon,
+  Loader2,
   LogOut,
   Plus,
   RotateCcw,
@@ -13,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
+import { uploadImageAsset } from '../../lib/apiClient';
 import { CertificationItem, ExperienceItem, ProjectItem } from '../../types/portfolio';
 
 type AdminTab = 'projects' | 'work' | 'organizations' | 'certifications';
@@ -30,6 +34,8 @@ export const ContentAdminModal: React.FC<{ onNotify: (msg: string) => void }> = 
 }) => {
   const {
     state,
+    syncStatus,
+    blobConfigured,
     setIsAdminOpen,
     logoutAdmin,
     updateState,
@@ -93,9 +99,43 @@ export const ContentAdminModal: React.FC<{ onNotify: (msg: string) => void }> = 
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 sm:px-6">
           <div>
-            <h2 className="text-lg font-extrabold text-[#060D14]">Admin Content Manager</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-extrabold text-[#060D14]">Admin Content Manager</h2>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  syncStatus === 'synced'
+                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : syncStatus === 'saving' || syncStatus === 'loading'
+                    ? 'border border-sky-200 bg-sky-50 text-sky-700'
+                    : syncStatus === 'error'
+                    ? 'border border-rose-200 bg-rose-50 text-rose-700'
+                    : 'border border-amber-200 bg-amber-50 text-amber-700'
+                }`}
+              >
+                {syncStatus === 'synced' && <Cloud className="h-3 w-3" />}
+                {(syncStatus === 'saving' || syncStatus === 'loading') && (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                )}
+                {(syncStatus === 'local-only' || syncStatus === 'error') && (
+                  <CloudOff className="h-3 w-3" />
+                )}
+                <span>
+                  {syncStatus === 'synced'
+                    ? blobConfigured
+                      ? 'Cloud Synced'
+                      : 'DB Synced (No Blob)'
+                    : syncStatus === 'saving'
+                    ? 'Menyimpan...'
+                    : syncStatus === 'loading'
+                    ? 'Memuat...'
+                    : syncStatus === 'error'
+                    ? 'Gagal Sync'
+                    : 'Local Only'}
+                </span>
+              </span>
+            </div>
             <p className="text-xs text-slate-500">
-              Tambah atau edit konten—perubahan otomatis tersusun rapi di website.
+              Tambah atau edit konten. Perubahan otomatis tersimpan & tampil di semua perangkat.
             </p>
           </div>
 
@@ -381,24 +421,24 @@ export const ContentAdminModal: React.FC<{ onNotify: (msg: string) => void }> = 
                           type="file"
                           accept="image/*"
                           className="hidden"
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              if (typeof reader.result === 'string') {
-                                updateState((p) => ({
-                                  ...p,
-                                  projects: p.projects.map((item) =>
-                                    item.id === proj.id
-                                      ? { ...item, bannerImage: reader.result as string }
-                                      : item
-                                  ),
-                                }));
-                                onNotify('Banner proyek diperbarui!');
-                              }
-                            };
-                            reader.readAsDataURL(file);
+                            onNotify('Mengupload banner...');
+                            const uploaded = await uploadImageAsset(file);
+                            updateState((p) => ({
+                              ...p,
+                              projects: p.projects.map((item) =>
+                                item.id === proj.id
+                                  ? { ...item, bannerImage: uploaded.url }
+                                  : item
+                              ),
+                            }));
+                            onNotify(
+                              uploaded.storage === 'vercel-blob'
+                                ? 'Banner proyek terupload ke cloud!'
+                                : 'Banner proyek diperbarui!'
+                            );
                           }}
                         />
                       </label>
@@ -436,37 +476,32 @@ export const ContentAdminModal: React.FC<{ onNotify: (msg: string) => void }> = 
                             multiple
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) => {
+                            onChange={async (e) => {
                               const files = Array.from(e.target.files ?? []);
                               if (files.length === 0) return;
-                              Promise.all(
-                                files.map(
-                                  (file) =>
-                                    new Promise<string>((resolve) => {
-                                      const reader = new FileReader();
-                                      reader.onload = () =>
-                                        resolve(
-                                          typeof reader.result === 'string' ? reader.result : ''
-                                        );
-                                      reader.readAsDataURL(file);
-                                    })
-                                )
-                              ).then((urls) => {
-                                const valid = urls.filter(Boolean);
-                                if (valid.length === 0) return;
-                                updateState((p) => ({
-                                  ...p,
-                                  projects: p.projects.map((item) =>
-                                    item.id === proj.id
-                                      ? {
-                                          ...item,
-                                          gallery: [...(item.gallery ?? []), ...valid],
-                                        }
-                                      : item
-                                  ),
-                                }));
-                                onNotify(`${valid.length} foto galeri ditambahkan!`);
-                              });
+                              onNotify(`Mengupload ${files.length} foto...`);
+                              const results = await Promise.all(
+                                files.map((file) => uploadImageAsset(file))
+                              );
+                              const valid = results.map((r) => r.url).filter(Boolean);
+                              if (valid.length === 0) return;
+                              updateState((p) => ({
+                                ...p,
+                                projects: p.projects.map((item) =>
+                                  item.id === proj.id
+                                    ? {
+                                        ...item,
+                                        gallery: [...(item.gallery ?? []), ...valid],
+                                      }
+                                    : item
+                                ),
+                              }));
+                              const allCloud = results.every((r) => r.storage === 'vercel-blob');
+                              onNotify(
+                                allCloud
+                                  ? `${valid.length} foto terupload ke cloud!`
+                                  : `${valid.length} foto galeri ditambahkan!`
+                              );
                               e.target.value = '';
                             }}
                           />

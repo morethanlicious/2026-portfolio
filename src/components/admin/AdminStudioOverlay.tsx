@@ -35,19 +35,18 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { AVAILABLE_FONTS, DEFAULT_TRANSFORM, RegisteredLayer, useCMS } from '../../context/CMSContext';
+import { uploadImageAsset } from '../../lib/apiClient';
 import { ProjectItem } from '../../types/portfolio';
 
 type InspectorTab = 'design' | 'content' | 'security';
 type ContentSection = 'hero' | 'about' | 'projects' | 'experience';
 
 function readImageAsDataUrl(file: File, onLoad: (url: string) => void) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    if (typeof reader.result === 'string') {
-      onLoad(reader.result);
+  void uploadImageAsset(file).then((res) => {
+    if (res.url) {
+      onLoad(res.url);
     }
-  };
-  reader.readAsDataURL(file);
+  });
 }
 
 export const AdminStudioOverlay: React.FC<{ onNotify: (msg: string) => void }> = ({
