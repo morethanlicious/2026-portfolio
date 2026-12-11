@@ -1,6 +1,6 @@
 import {
   deletePortfolioState,
-  getBlobToken,
+  isBlobConfigured,
   readPortfolioState,
   sanitizePublicState,
   verifyAdminPasscode,
@@ -32,7 +32,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const { configured, data } = await readPortfolioState();
       return res.status(200).json({
         configured,
-        blobConfigured: Boolean(getBlobToken()),
+        blobConfigured: isBlobConfigured(),
         data: sanitizePublicState(data),
       });
     }

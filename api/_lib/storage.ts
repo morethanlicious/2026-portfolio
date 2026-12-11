@@ -24,6 +24,10 @@ export function getBlobToken(): string {
   return process.env.BLOB_READ_WRITE_TOKEN || '';
 }
 
+export function isBlobConfigured(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
 export async function readPortfolioState(): Promise<{
   configured: boolean;
   data: Record<string, unknown> | null;

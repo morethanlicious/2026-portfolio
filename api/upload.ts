@@ -1,4 +1,5 @@
-import { getBlobToken, verifyAdminPasscode } from './_lib/storage.js';
+import { put } from '@vercel/blob';
+import { isBlobConfigured, verifyAdminPasscode } from './_lib/storage.js';
 
 interface ApiRequest {
   method?: string;
@@ -52,8 +53,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(400).json({ error: 'Missing image dataUrl' });
     }
 
-    const blobToken = getBlobToken();
-    if (!blobToken) {
+    if (!isBlobConfigured()) {
       return res.status(200).json({
         configured: false,
         url: body.dataUrl,
@@ -71,32 +71,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const safeName = sanitizeFilename(body.filename || 'image.webp');
     const pathname = `portfolio/${Date.now()}-${safeName}`;
 
-    const blobRes = await fetch(`https://blob.vercel-storage.com/${pathname}`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${blobToken}`,
-        'x-api-version': '7',
-        'x-add-random-suffix': 'true',
-        'Content-Type': mimeType,
-      },
-      body: buffer,
+    const blob = await put(pathname, buffer, {
+      access: 'public',
+      contentType: mimeType,
+      addRandomSuffix: true,
     });
-
-    if (!blobRes.ok) {
-      const text = await blobRes.text();
-      return res.status(502).json({
-        error: `Vercel Blob upload failed (${blobRes.status}): ${text}`,
-      });
-    }
-
-    const blobData = (await blobRes.json()) as { url?: string };
-    if (!blobData.url) {
-      return res.status(502).json({ error: 'Vercel Blob did not return a URL' });
-    }
 
     return res.status(200).json({
       configured: true,
-      url: blobData.url,
+      url: blob.url,
       storage: 'vercel-blob',
     });
   } catch (err) {
